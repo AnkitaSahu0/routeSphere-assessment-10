@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/index.ts": { "maxDuration": 30 }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/ready", "destination": "/api/ready" },
+    { "source": "/openapi.json", "destination": "/api/openapi.json" },
+    { "source": "/docs/:path*", "destination": "/api/docs/:path*" },
+    { "source": "/metrics", "destination": "/api/metrics" },
+    { "source": "/v1/:path*", "destination": "/api/v1/:path*" }
+  ]
+}

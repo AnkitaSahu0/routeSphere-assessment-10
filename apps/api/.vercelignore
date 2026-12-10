@@ -1,0 +1,7 @@
+.env
+.env.*
+.pglite
+.pglite/**
+node_modules
+dist
+*.log

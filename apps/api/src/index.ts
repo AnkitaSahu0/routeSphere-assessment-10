@@ -1,9 +1,9 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import helmet from "helmet";
+import * as helmetModule from "helmet";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
+import * as rateLimitModule from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import { z } from "zod";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
@@ -21,6 +21,8 @@ import { decideApproval, startDispatchAgent } from "./services/agent.js";
 import { openapi } from "./openapi.js";
 import { assertCustomerShipment } from "./lib/rbac.js";
 const app=express();
+const helmet = ((helmetModule as unknown as { default?: typeof helmetModule }).default ?? helmetModule) as unknown as typeof import("helmet").default;
+const rateLimit = ((rateLimitModule as unknown as { default?: typeof rateLimitModule }).default ?? rateLimitModule) as unknown as typeof import("express-rate-limit").rateLimit;
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors( { origin:process.env.APP_ORIGIN??"http://localhost:3000", credentials:true } ));
@@ -226,12 +228,14 @@ app.post("/v1/ai/agent/approvals/:id", auth, asyncRoute(async(req, res)=> { cons
 app.use((req, res)=>res.status(404).json( { ok:false, error: { code:"not_found", message:"That RouteSphere endpoint was not found." } , meta: { requestId:req.requestId } } ));
 app.use(errorHandler);
 const port=Number(process.env.API_PORT??4000);
-const server=app.listen(port, ()=>logger.info( { port } , "RouteSphere API ready"));
+export default app;
+const server=process.env.VERCEL === "1" ? null : app.listen(port, ()=>logger.info( { port } , "RouteSphere API ready"));
 async function stop(signal:string) { logger.info( { signal } , "shutting down");
+  if(!server)return;
   server.close(async()=> { await notificationQueue.close().catch(()=>undefined);
     redis.disconnect();
     await prisma.$disconnect();
     await closeLocalDatabase();
     process.exit(0) } );
-  setTimeout(()=>process.exit(1), 10000).unref() } process.on("SIGTERM", ()=>void stop("SIGTERM"));
-process.on("SIGINT", ()=>void stop("SIGINT"));
+  setTimeout(()=>process.exit(1), 10000).unref() } if(server){process.on("SIGTERM", ()=>void stop("SIGTERM"));
+process.on("SIGINT", ()=>void stop("SIGINT"));}

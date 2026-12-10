@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, Route } from "lucide-react";
-import { API } from "../../lib/api";
+import { API, API_CONFIGURED } from "../../lib/api";
 
 export default function SignIn() {
   const [mode, setMode] = useState<"login"|"create">("login");
@@ -10,7 +10,7 @@ export default function SignIn() {
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!API) { setError("Sign-in is not connected for this hosted preview yet. Use the local app at http://localhost:3000."); return; }
+    if (!API_CONFIGURED) { setError("Sign-in is not connected for this hosted preview yet. Use the local app at http://localhost:3000."); return; }
     setBusy(true); setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     try {
