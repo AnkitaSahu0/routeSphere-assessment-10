@@ -10,7 +10,7 @@ export default function SignIn() {
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!API_CONFIGURED) { setError("Sign-in is not connected for this hosted preview yet. Use the local app at http://localhost:3000."); return; }
+    if (!API_CONFIGURED) { setError("Hosted sign-in is waiting for the production API and database connection. Please try again after deployment setup is complete."); return; }
     setBusy(true); setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     try {
