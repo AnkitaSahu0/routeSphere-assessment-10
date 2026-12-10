@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Command, LayoutDashboard, Map, Menu, MoreHorizontal, Package, Plus, Search, Settings2, ShieldCheck, Truck, Users, Warehouse, X } from "lucide-react";
 import Assistant from "./Assistant";
+import { API } from "../../lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const nav = [{label:"Overview",icon:LayoutDashboard},{label:"Shipments",icon:Package},{label:"Dispatch",icon:Map},{label:"Fleet",icon:Truck},{label:"Drivers",icon:Users},{label:"Warehouse",icon:Warehouse}];
 type User={name:string;email:string;role:string;tenantId:string};
 export default function Workspace(){

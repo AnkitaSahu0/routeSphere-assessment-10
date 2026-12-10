@@ -2,14 +2,16 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, Route } from "lucide-react";
+import { API } from "../../lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 export default function SignIn() {
   const [mode, setMode] = useState<"login"|"create">("login");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setError("");
+    e.preventDefault();
+    if (!API) { setError("Sign-in is not connected for this hosted preview yet. Use the local app at http://localhost:3000."); return; }
+    setBusy(true); setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     try {
       if (mode === "create" && String(data.password).length < 12) throw new Error("Use at least 12 characters for your password.");

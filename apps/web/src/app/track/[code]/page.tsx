@@ -4,8 +4,8 @@ import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CircleHelp, MapPin, Package, Route, Truck } from "lucide-react";
+import { API } from "../../../lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 type StatusEvent = { toStatus: string; reason: string; createdAt: string };
 type Tracking = {
@@ -29,6 +29,7 @@ export default function TrackPage({ params }: { params: Promise<{ code: string }
       const trackingCode = decodeURIComponent(routeCode);
       setCode(trackingCode);
       setQuery(trackingCode);
+      if (!API) { setError("Shipment tracking isn't connected for this hosted preview yet."); return; }
       fetch(`${API}/v1/track/${encodeURIComponent(trackingCode)}`)
         .then(async (response) => {
           const json = await response.json();
