@@ -20,6 +20,10 @@ To start the full container stack, first complete steps 1–4, then run `docker 
 
 For local development without Docker or a PostgreSQL server, the API also supports PGlite, an embedded PostgreSQL-compatible store. In `apps/api/.env`, set `DATABASE_ADAPTER=pglite` and `DATABASE_DIR=./.pglite`, then run `npm run db:local:setup -w api`. This local mode does not provide Redis-backed notification jobs; use the Compose setup for those.
 
+## Vercel web preview
+
+The web app is deployed at [routesphere-assessment-10.vercel.app](https://routesphere-assessment-10.vercel.app), with automatic deployments from `main`. The Vercel project root is `apps/web`. This deployment currently serves the frontend only: set `NEXT_PUBLIC_API_URL` to a publicly hosted RouteSphere API (and configure that API's CORS origin and secure cookie settings) before enabling hosted sign-in, tracking, and assistant requests. Until then, those screens explain that the backend is not connected, and sign-in does not send credentials to a visitor's localhost.
+
 ## Available screens and flows
 
 - Public home page and customer tracking page.
