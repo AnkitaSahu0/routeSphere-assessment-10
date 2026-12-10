@@ -1,0 +1,124 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: routesphere
+      POSTGRES_PASSWORD: routesphere
+      POSTGRES_DB: routesphere
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routesphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://routesphere:routesphere@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      TRACKING_URL: http://tracking:8000
+      API_PORT: 4000
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    user: "1001:1001"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  tracking:
+    build:
+      context: .
+      dockerfile: apps/tracking/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://routesphere:routesphere@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      TRACKING_SHARED_SECRET: ${TRACKING_SHARED_SECRET:?Set TRACKING_SHARED_SECRET in .env}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    user: "1001:1001"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["node", "apps/api/dist/worker.js"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://routesphere:routesphere@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      TRACKING_URL: http://tracking:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    user: "1001:1001"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    user: "1001:1001"
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  default:
+    name: routesphere_net

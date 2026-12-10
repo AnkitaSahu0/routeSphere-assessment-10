@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "RouteSphere API",
+    "description": "Local API collection. Create a workspace first; no demo credentials are included.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "shipmentId", "value": "" },
+    { "key": "trackingCode", "value": "" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    {
+      "name": "Create first workspace",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Your name\",\n  \"organization\": \"Your organization\",\n  \"email\": \"you@example.com\",\n  \"password\": \"choose-a-unique-password-at-least-12-chars\"\n}" }, "url": "{{baseUrl}}/v1/auth/register" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"] } }]
+    },
+    {
+      "name": "Sign in",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"you@example.com\",\n  \"password\": \"your-password\"\n}" }, "url": "{{baseUrl}}/v1/auth/login" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"] } }]
+    },
+    { "name": "List shipments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/v1/shipments?limit=25&offset=0" } },
+    {
+      "name": "Create shipment",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"originName\": \"Pickup dock\",\n  \"originAddress\": \"Chicago, IL\",\n  \"destName\": \"Receiving dock\",\n  \"destAddress\": \"Indianapolis, IN\",\n  \"weightKg\": 420,\n  \"pieces\": 8,\n  \"windowStart\": \"2026-12-11T09:00:00Z\",\n  \"windowEnd\": \"2026-12-11T17:00:00Z\"\n}" }, "url": "{{baseUrl}}/v1/shipments" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('shipmentId', pm.response.json().data.id); pm.collectionVariables.set('trackingCode', pm.response.json().data.trackingCode); }"] } }]
+    },
+    { "name": "Public tracking lookup", "request": { "method": "GET", "url": "{{baseUrl}}/v1/track/{{trackingCode}}" } },
+    { "name": "List fleet vehicles", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/v1/fleet/vehicles" } },
+    { "name": "Warehouse board", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/v1/warehouse/board" } }
+  ]
+}

@@ -1,0 +1,53 @@
+export const openapi = {
+  openapi: "3.0.3",
+  info: {
+    title: "RouteSphere API",
+    version: "1.0.0",
+    description:
+      "Shipment lifecycle, dispatch, fleet, GPS, ETA, proof of delivery, webhooks, and AI assistant. All mutating routes require JWT.",
+  },
+  servers: [{ url: "http://localhost:4000", description: "local" }],
+  components: {
+    securitySchemes: { bearerAuth: { type: "http", scheme: "bearer" } },
+    schemas: {
+      Envelope: {
+        type: "object",
+        properties: { ok: { type: "boolean" }, data: {}, meta: { type: "object" } },
+      },
+    },
+  },
+  paths: {
+    "/health": { get: { summary: "Liveness", responses: { "200": { description: "ok" } } } },
+    "/ready": { get: { summary: "Readiness", responses: { "200": { description: "ok" } } } },
+    "/v1/auth/register": { post: { summary: "Create first fleet administrator and workspace", responses: { "201": { description: "HTTP-only session cookies, short-lived access token and user" }, "422": { description: "Invalid organization, name, email or password" } } } },
+    "/v1/auth/login": { post: { summary: "Sign in", responses: { "200": { description: "HTTP-only session cookies, short-lived access token and user" }, "401": { description: "Invalid credentials" }, "429": { description: "Rate limit exceeded" } } } },
+    "/v1/auth/refresh": { post: { summary: "Rotate refresh token", responses: { "200": { description: "Rotated cookies" }, "401": { description: "Refresh token invalid or revoked" } } } },
+    "/v1/auth/logout": { post: { summary: "Revoke this session refresh token", responses: { "200": { description: "ok" } } } },
+    "/v1/me": { get: { summary: "Current authenticated user", security: [{ bearerAuth: [] }], responses: { "200": { description: "User and tenant claims" } } } },
+    "/v1/shipments": {
+      get: { summary: "List shipments (paginated)", security: [{ bearerAuth: [] }] },
+      post: { summary: "Create shipment", security: [{ bearerAuth: [] }] },
+    },
+    "/v1/analytics/overview": { get: { summary: "Tenant-scoped operations counts", security: [{ bearerAuth: [] }] } },
+    "/v1/shipments/{id}": { get: { summary: "Get shipment" } },
+    "/v1/shipments/{id}/status": { patch: { summary: "Validate and apply shipment lifecycle transition", security: [{ bearerAuth: [] }] } },
+    "/v1/track/{code}": { get: { summary: "Public tracking by code" } },
+    "/v1/dispatch/assign": { post: { summary: "Assign driver/vehicle (idempotent)" } },
+    "/v1/fleet/vehicles": { get: { summary: "List vehicles", security: [{ bearerAuth: [] }] }, post: { summary: "Add fleet vehicle", security: [{ bearerAuth: [] }] } },
+    "/v1/drivers/me/tasks": { get: { summary: "Driver task list" } },
+    "/v1/warehouse/board": { get: { summary: "Warehouse occupancy board" } },
+    "/v1/warehouse": { post: { summary: "Add warehouse location", security: [{ bearerAuth: [] }] } },
+    "/v1/proofs": { post: { summary: "Capture proof of delivery" } },
+    "/v1/maintenance": { get: { summary: "Maintenance records" }, post: { summary: "Log maintenance" } },
+    "/v1/gps/events": { post: { summary: "Proxy GPS ingest to FastAPI" } },
+    "/v1/eta/{shipmentId}": { get: { summary: "ETA from tracking service" } },
+    "/v1/routes/optimize": { post: { summary: "Python route sequencing" } },
+    "/v1/webhooks/tracking": { post: { summary: "Inbound tracking webhook" } },
+    "/v1/ai/chat": { post: { summary: "Grounded assistant" } },
+    "/v1/ai/knowledge": { post: { summary: "Ingest role-scoped source content for retrieval", security: [{ bearerAuth: [] }] } },
+    "/v1/ai/agent/runs": { post: { summary: "Start delayed-load agent" } },
+    "/v1/ai/agent/approvals/{id}": { post: { summary: "Human approval for write tool" } },
+    "/v1/ops/failed-jobs": { get: { summary: "Inspect failed jobs", security: [{ bearerAuth: [] }] } },
+    "/v1/ops/failed-jobs/{id}/retry": { post: { summary: "Retry supported notification job", security: [{ bearerAuth: [] }] } },
+  },
+};
