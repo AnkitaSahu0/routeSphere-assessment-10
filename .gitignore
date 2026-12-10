@@ -8,6 +8,8 @@ coverage
 apps/api/.pglite
 apps/api/.pglite/**
 .env.local
+.vercel
+.vercel/**
 *.log
 __pycache__
 .pytest_cache
